@@ -24,6 +24,7 @@ textarea,select{width:100%;padding:12px;color:inherit;background:white;font:inhe
 <script src="skills.js"></script>
 <script src="exercises.js"></script>
 <script src="pilot.js"></script>
+<script src="tracks.js"></script>
 <script src="coding.js"></script>
 <script src="bank.js"></script>
 <script>
@@ -155,7 +156,8 @@ function lab(i){
   $('feedback').innerHTML='<div class="explain">'+(ok?'Верно! ':'Разбор. ')+explain+'</div><p><button onclick="lab('+(ok?state.lab:i)+')">'+(ok?'Следующая задача':'Решить ещё раз')+' →</button></p>'
  }
 }
-location.hash==='#pilot'?pilot():location.hash==='#code'?codeList():go(0)
+const routeIndex=tracks.findIndex(t=>'#'+t[0]===location.hash)
+routeIndex>=0?track(routeIndex):location.hash==='#tracks'?trackList():location.hash==='#pilot'?pilot():location.hash==='#code'?codeList():go(0)
 if(location.protocol==='https:'||location.hostname==='localhost'){
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('network').textContent='● ДОСТУПНО ОФЛАЙН'}).catch(()=>{})
 }
