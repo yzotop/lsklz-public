@@ -1,4 +1,4 @@
-onmessage = async ({ data: { code, tables, expected, alt, altResult } }) => {
+onmessage = async ({ data: { code, tables, expected, alt, altResult, extra } }) => {
   try {
     let SQL = await initSqlJs();
     const execute = (src, want, call) => {
@@ -7,6 +7,11 @@ onmessage = async ({ data: { code, tables, expected, alt, altResult } }) => {
         db.run(src);
         let r = db.exec(code),
           o = r.at(-1);
+        if (!o && extra) {
+          const stmt = db.prepare(code);
+          try { if (stmt.getColumnNames().length === 4) o = {values: []}; }
+          finally { stmt.free(); }
+        }
         if (!o) throw Error("Верни результат через SELECT");
         let pass = JSON.stringify(o.values) === JSON.stringify(want);
         let display = (rows) =>
@@ -28,17 +33,9 @@ onmessage = async ({ data: { code, tables, expected, alt, altResult } }) => {
       }
     };
     let results = [execute(tables, expected, "Исходная таблица")];
-    if (alt)
-      results.push(
-        execute(
-          alt,
-          altResult,
-          tables.includes("CREATE TABLE items")
-            ? "Новый оплаченный заказ №13 на 3"
-            : "Новый оплаченный заказ №6 на 30 в A" +
-                (alt.includes('6,"app"') ? " с меткой app" : " без меток"),
-        ),
-      );
+    if (alt) results.push(execute(alt, altResult, "Изменённые данные"));
+    for (const [label, rows] of extra || [])
+      results.push(execute(tables + "INSERT INTO rides VALUES " + rows, [], label));
     postMessage({ ok: results.every((r) => r.pass), results, log: "" });
   } catch (e) {
     postMessage({ ok: false, log: String(e) });
