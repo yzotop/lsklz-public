@@ -1,6 +1,6 @@
-const cache='lsklz-public-2'
-self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','./index.html','./bank.js','./small.png','./icon.png','./app.webmanifest'])).then(()=>self.skipWaiting())))
-self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('lsklz-public-1')])))
+const cache='lsklz-public-3'
+self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./','./index.html','./bank.js','./skills.js','./small.png','./icon.png','./app.webmanifest'])).then(()=>self.skipWaiting())))
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('lsklz-public-1'),caches.delete('lsklz-public-2')])))
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
  e.respondWith((async()=>{
