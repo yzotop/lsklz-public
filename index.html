@@ -27,6 +27,7 @@ textarea,select{width:100%;padding:12px;color:inherit;background:white;font:inhe
 <script src="pilot.js"></script>
 <script src="tracks.js"></script>
 <script src="coding.js"></script>
+<script src="incidents.js"></script>
 <script src="bank.js"></script>
 <script>
 const lessons=[
@@ -103,9 +104,9 @@ function go(n){
  return
  }
  if(n===2)return lab(state.lab)
- if(n===3)return show(n,interviewCard()+codeCard()+'<article><h2>Твой прогресс</h2><p>Верных ответов по последней попытке · '+total()+' из 630</p><progress value="'+total()+'" max="630"></progress><p>Решено практических задач · '+labs.filter((_,i)=>state.scores['p'+i]===1).length+' из 6</p>'+review()+'</article><button class="topic wide" onclick="skillMap()"><small>КАРТА НАВЫКОВ</small><b>Самостоятельно · '+skills.filter((_,i)=>grade(i)).length+' из 14 →</b><span>Всего попыток · '+state.attempts.length+'</span></button>'+warmup()+tiles())
+ if(n===3)return show(n,simCard()+interviewCard()+codeCard()+'<article><h2>Твой прогресс</h2><p>Верных ответов по последней попытке · '+total()+' из 630</p><progress value="'+total()+'" max="630"></progress><p>Решено практических задач · '+labs.filter((_,i)=>state.scores['p'+i]===1).length+' из 6</p>'+review()+'</article><button class="topic wide" onclick="skillMap()"><small>КАРТА НАВЫКОВ</small><b>Самостоятельно · '+skills.filter((_,i)=>grade(i)).length+' из 14 →</b><span>Всего попыток · '+state.attempts.length+'</span></button>'+warmup()+tiles())
  const i=state.at, remain=3-i%3
- show(0,'<section><svg viewBox="0 0 220 210" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<path transform="translate(0 '+(k*-16)+')" d="M15 140 110 93 205 140 110 187Z" fill="'+(k===5?'#cefc72':'#103c32')+'" stroke="#bce877" stroke-width="1.6"/>').join('')+'<path d="M85 57l18 13 34-21" fill="none" stroke="#103c32" stroke-width="6"/></svg><span class="tag">РАУНД · '+(Math.floor(i/3)+1)+' / 210</span><h1>'+esc(bank[i][0])+'</h1><p>'+(remain===3?'Три вопроса за 3 минуты.':'Продолжи с вопроса '+(i%3+1)+' из 3.')+' Разбор после каждого ответа.</p><button class="primary" onclick="start('+i+')">'+(total()===630?'Повторить':Object.keys(state.course).length?'Продолжить':'Начать')+' →</button></section><h2>На сегодня</h2>'+interviewCard()+today()+'<div style="margin-top:12px" class="grid"><button class="topic" onclick="go(2)"><small>ПРАКТИКА · 5 МИН</small><b>'+labs[state.lab][0]+' →</b></button><button class="topic" onclick="go(3)"><small>ПРОГРЕСС · '+total()+' / 630</small><progress max="630" value="'+total()+'"></progress><span>К повторению · '+wrong().length+' →</span></button></div><h2>Быстрый старт</h2>'+codeCard()+'<div class="grid"><button onclick="start(315)">№316 · Git и GitHub →</button><button onclick="go(1)">Все 630 вопросов →</button></div>'+warmup())
+ show(0,'<section><svg viewBox="0 0 220 210" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<path transform="translate(0 '+(k*-16)+')" d="M15 140 110 93 205 140 110 187Z" fill="'+(k===5?'#cefc72':'#103c32')+'" stroke="#bce877" stroke-width="1.6"/>').join('')+'<path d="M85 57l18 13 34-21" fill="none" stroke="#103c32" stroke-width="6"/></svg><span class="tag">РАУНД · '+(Math.floor(i/3)+1)+' / 210</span><h1>'+esc(bank[i][0])+'</h1><p>'+(remain===3?'Три вопроса за 3 минуты.':'Продолжи с вопроса '+(i%3+1)+' из 3.')+' Разбор после каждого ответа.</p><button class="primary" onclick="start('+i+')">'+(total()===630?'Повторить':Object.keys(state.course).length?'Продолжить':'Начать')+' →</button></section><h2>На сегодня</h2>'+simCard()+interviewCard()+today()+'<div style="margin-top:12px" class="grid"><button class="topic" onclick="go(2)"><small>ПРАКТИКА · 5 МИН</small><b>'+labs[state.lab][0]+' →</b></button><button class="topic" onclick="go(3)"><small>ПРОГРЕСС · '+total()+' / 630</small><progress max="630" value="'+total()+'"></progress><span>К повторению · '+wrong().length+' →</span></button></div><h2>Быстрый старт</h2>'+codeCard()+'<div class="grid"><button onclick="start(315)">№316 · Git и GitHub →</button><button onclick="go(1)">Все 630 вопросов →</button></div>'+warmup())
 }
 function warmup(){
  const done=lessons.filter((_,i)=>state.scores[i]===1).length
@@ -147,7 +148,7 @@ function next(){
 function lab(i){
  state.lab=i;save()
  const [title,q,result,explain]=labs[i]
- show(2,codeCard()+'<article><small>ПРАКТИКА / '+(i+1)+' ИЗ 6</small><h2>'+title+'</h2><p>'+q+'</p><form class="stack" id="form"><label for="num">Ответ числом</label><input id="num" inputmode="decimal" required><button class="primary">Проверить</button></form><div id="feedback" aria-live="polite"></div></article><div class="grid">'+labs.map(([t],j)=>'<button onclick="lab('+j+')">'+(state.scores['p'+j]===1?'✓ ':'')+t+'</button>').join('')+'</div>')
+ show(2,simCard()+codeCard()+'<article><small>ПРАКТИКА / '+(i+1)+' ИЗ 6</small><h2>'+title+'</h2><p>'+q+'</p><form class="stack" id="form"><label for="num">Ответ числом</label><input id="num" inputmode="decimal" required><button class="primary">Проверить</button></form><div id="feedback" aria-live="polite"></div></article><div class="grid">'+labs.map(([t],j)=>'<button onclick="lab('+j+')">'+(state.scores['p'+j]===1?'✓ ':'')+t+'</button>').join('')+'</div>')
  $('form').onsubmit=e=>{
   e.preventDefault();const val=$('num').value.replace(/\s/g,'').replace(',','.')
   if(!val||!Number.isFinite(Number(val))){$('feedback').textContent='Введи число';return}
@@ -158,7 +159,7 @@ function lab(i){
  }
 }
 const routeIndex=tracks.findIndex(t=>'#'+t[0]===location.hash)
-location.hash==='#interview'?interview():routeIndex>=0?track(routeIndex):location.hash==='#tracks'?trackList():location.hash==='#pilot'?pilot():location.hash==='#code'?codeList():go(0)
+location.hash==='#incidents'?simList():location.hash==='#live'?liveLab():location.hash==='#interview'?interview():routeIndex>=0?track(routeIndex):location.hash==='#tracks'?trackList():location.hash==='#pilot'?pilot():location.hash==='#code'?codeList():go(0)
 if(location.protocol==='https:'||location.hostname==='localhost'){
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('network').textContent='● ДОСТУПНО ОФЛАЙН'}).catch(()=>{})
 }
