@@ -7,10 +7,10 @@ function saveDrafts(){
 }
 function codeCard(){
  const count=exercises.filter((_,i)=>drafts[i]?.done).length
- return '<button class="topic wide" onclick="codeList()"><small>КОД В БРАУЗЕРЕ · '+count+' / 41</small><b>Python и SQL →</b><progress value="'+count+'" max="41"></progress></button>'+pilotCard()+trackCard()
+ return '<button class="topic wide" onclick="codeList()"><small>КОД В БРАУЗЕРЕ · '+count+' / 47</small><b>Python и SQL →</b><progress value="'+count+'" max="47"></progress></button>'+pilotCard()+trackCard()
 }
 function codeList(){
- let html='<h2>Код в браузере</h2><p>24 задачи на Python (Skulpt) и 17 на SQLite. Всё выполняется локально. Используй свой код и учебные данные.</p>'
+ let html='<h2>Код в браузере</h2><p>30 задач на Python (Skulpt) и 17 на SQLite. Всё выполняется локально. Используй свой код и учебные данные.</p>'
  if(Number.isInteger(drafts.last))html+='<button class="primary" onclick="editCode('+drafts.last+')">Продолжить · '+esc(exercises[drafts.last].title)+'</button>'
  for(const sql of [false,true]){
   html+='<h2>'+(sql?'SQL':'Python')+'</h2><div class="grid">'
@@ -22,7 +22,7 @@ function codeList(){
   }
   html+='</div>'
  }
- show(2,html+pilotCard()+trackCard())
+ show(2,html+dataCard()+pilotCard()+trackCard())
 }
 
 // The opaque frame gives each disposable worker a separate origin and network policy.
@@ -86,7 +86,7 @@ function editCode(i){
  <textarea id="editor" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
  <div class="row"><button id="run" class="primary">Запустить и проверить</button><button id="restore">Вернуть шаблон</button></div>
  <div id="output" aria-live="polite"></div><div id="help"></div></article>
- ${i>=36?trackNext(i):i>=34?'<button class="wide" onclick="pilot('+(i-32)+')">Следующий шаг →</button>':''}
+ ${i>=dataStart?dataNext(i):i>=36?trackNext(i):i>=34?'<button class="wide" onclick="pilot('+(i-32)+')">Следующий шаг →</button>':''}
  <button class="wide" onclick="${next<0?'codeList()':'editCode('+next+')'}">${next<0?'Все задания':esc(exercises[next].title)+' →'}</button>`)
  const editor=$('editor'),run=$('run'),out=$('output')
  editor.value=d.code??t.code
