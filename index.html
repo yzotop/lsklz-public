@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f2">
+<title>lSKLZ · Инженерная практика</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:940px;padding:0 22px 44px;background:#f6f7f2;color:#182820;font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:22px 0}strong.logo{font:bold 27px monospace;letter-spacing:-2px}small,.tag{font: bold 12px/1.5 monospace;letter-spacing:.06em}button{font:inherit;cursor:pointer;background:white;color:inherit;border:1px solid #d6ddd4;border-radius:14px;padding:14px 16px;text-align:left;overflow-wrap:anywhere;min-height:48px}button:hover:enabled{border-color:#217457}button:focus-visible{outline:3px solid #db871b}.primary{background:#cefc72;color:#142e23;font-weight:bold;border:0;text-align:center}.primary:hover{background:#bbec5b}nav{justify-content:flex-start;gap:4px;padding-bottom:18px;flex-wrap:wrap}nav button{padding:8px 14px;background:none;border:none;font-size:15px;min-height:40px}nav button[aria-current=true]{background:#183c30;color:white}section,article{background:white;border:1px solid #dce1d8;padding:26px;border-radius:22px;margin-bottom:16px}section{background:#103c32;color:#fff;position:relative;overflow:hidden;padding:32px}section>*{position:relative}section svg{position:absolute;width:37%;height:100%;right:0;top:0}section p{max-width:60%;color:#d7e7de}.tag{color:#cafe71}h1,h2,h3{line-height:1.16;letter-spacing:-.03em}h1{font-size:clamp(29px,5vw,47px);margin:14px 0}h2{font-size:24px;margin:26px 0 16px}h3{margin:8px 0 14px;font-size:22px}p{margin:12px 0 20px}footer{margin-top:24px;color:#52675b;font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.topic{padding:20px;display:grid;gap:9px}.topic b{font-size:20px}.topic small{color:#487360}progress{width:100%;height:8px;accent-color:#27855b}.stack{display:grid;gap:10px}.ok,.explain{background:#e2f5e8;border-color:#509e76}.bad{background:#ffeadf;border-color:#ca7450}.explain{border-radius:16px;padding:18px;margin-top:18px}button:disabled{opacity:1;cursor:default}input{width:100%;padding:14px;border:1px solid #61776a;border-radius:12px;font:inherit}main{overflow-wrap:anywhere}.sub{color:#50705e;font-size:15px}.plain{background:none;border:none;padding:0;color:#285d4b;text-decoration:underline}article h2{margin-top:12px}article .primary{background:#174d3d;color:white}article .primary:hover{background:#256851}
+@media(max-width:620px){body{padding:0 14px 32px}.grid{grid-template-columns:1fr}section,article{padding:19px}section p{max-width:77%}section svg{right:-8%;top:-12%;width:40%}h1{max-width:80%}nav button{font-size:14px;padding:7px 9px}header{padding:14px 2px}.topic{padding:15px}.row{flex-wrap:wrap}section button{width:100%}}
+</style>
+<header><strong class="logo">lSKLZ <small>2.0</small></strong><small id="network">APPLIED AI</small></header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<footer>Прогресс хранится только в этом браузере. На другом устройстве история отдельная. <span id="notice"></span></footer>
+<script>
+const lessons=[
+['Git','Working tree','Как узнать, какие правки уже войдут в ближайший коммит?','git diff --staged','git diff','git fetch','Индекс хранит подготовленный снимок. Обычный diff сравнивает с ним рабочие файлы, а fetch получает удалённые ссылки.'],
+['Git','History','Исправление уже опубликовано в общей ветке. Как отменить его отдельным коммитом?','git revert','git reset --hard','git stash','Revert создаёт обратное изменение и сохраняет историю. Reset перемещает указатель, stash откладывает локальные изменения.'],
+['Git','Recovery','После переключения ветки ты потерял SHA недавнего локального коммита. Где посмотреть перемещения HEAD?','git reflog','git remote -v','git status','Reflog показывает локальную историю перемещений ссылок. Скопируй нужный SHA, пока запись доступна.'],
+['Linux','Storage','На диске свободно 12 ГБ, но создание пустого файла даёт No space left. Что проверить первым при миллионах мелких файлов?','df -i','uptime','uname -r','У файловой системы могли закончиться inode. df -i показывает запас файловых узлов.'],
+['Linux','Permissions','Файл можно читать, но открыть его по пути не получается. Какое право нужно для прохода по родительским каталогам?','x','w','Только r','Для прохода к известному имени нужен x на каждом каталоге. Бит r позволяет перечислять имена.'],
+['Linux','Processes','API уже использует порт 8080. Чем посмотреть слушающие TCP-сокеты и процессы в Linux?','ss -ltnp','df -h','ls -l','Флаги выбирают слушающие TCP-сокеты, номера портов и процессы. Для чужих процессов может не хватить прав.'],
+['Docker','Persistence','После пересоздания контейнера исчезла история. SQLite лежала только в записываемом слое. Что изменить?','Подключить том к каталогу БД','Добавить EXPOSE','Сменить тег образа','Том хранит данные отдельно. Убедись, что путь файла попадает в точку монтирования.'],
+['Docker','Networking','Два сервиса Compose в общей сети. По какому адресу API обратиться к сервису db на порту 5432?','db:5432','localhost:5432','0.0.0.0:5432','Имя сервиса разрешается внутренним DNS. localhost внутри контейнера указывает на него самого.'],
+['Docker','Readiness','Сервис запущен, но схема базы ещё не готова. Какой сигнал использовать перед подачей трафика?','Успешная проверка готовности','Наличие образа','Время с момента запуска','Readiness проверяет готовность выполнять операции. Статус процесса не подтверждает доступность зависимостей.'],
+['SQL','Aggregation','В столбце price записаны 10, NULL и 20. Чему равен COUNT(price)?','2','3','30','COUNT по столбцу пропускает NULL. COUNT(*) дал бы 3, а SUM(price) — 30.'],
+['SQL','Join','Нужно показать всех клиентов, включая тех, кто ничего не купил. Клиенты в левой таблице. Как соединить её с заказами?','LEFT JOIN','INNER JOIN','CROSS JOIN','LEFT JOIN оставит строку клиента даже при отсутствии заказа. Условия отбора заказов перенеси в ON.'],
+['SQL','Window function','Нужен номер заказа внутри каждого клиента по времени и id. Как не потерять строки?','ROW_NUMBER() OVER (PARTITION BY client ORDER BY ts, id)','GROUP BY client','SELECT DISTINCT client','Оконная функция нумерует строки внутри раздела. Дополнительный id разрешает совпадения времени.'],
+['Python','Collections','Какую коллекцию выбрать для множества уникальных идентификаторов с частой проверкой принадлежности?','set','list','tuple','Множество хранит уникальные хешируемые значения. Поиск элемента в среднем занимает постоянное время.'],
+['Python','Exceptions','Конвертация строки в int может не удаться. Что перехватить для строки «нет»?','ValueError','KeyError','IndexError','Строка имеет подходящий тип, но её значение невозможно прочитать как число.'],
+['Python','Concurrency','В async-функции нужна пауза без блокировки цикла событий. Что выбрать?','await asyncio.sleep(1)','time.sleep(1)','while True: pass','Ожидание asyncio.sleep передаёт управление циклу, позволяя выполнять соседние задачи.'],
+['API','Idempotency','Клиент потерял ответ после POST. Сервер поддерживает ключи повторов. Как проверить результат без нового расчёта?','Повторить ключ и прежнее тело','Создать новый ключ','Изменить сумму под тем же ключом','Одинаковый ключ и тело позволяют вернуть сохранённый результат. Новый ключ означает новую операцию.'],
+['API','Rate limit','Получен HTTP 429 с Retry-After: 30. Что сделать?','Подождать минимум 30 секунд','Немедленно повторить 10 раз','Сменить формат JSON','429 означает ограничение частоты. Retry-After в этом случае задаёт время в секундах.'],
+['API','Partial results','Два источника вернули 200, третий — 503. Как описать итог?','Частичный отчёт с указанием сбоя','Полный отчёт с нулём по третьему','Полный отчёт без третьего источника','Ноль требует подтверждённого пустого периода. Недоступность источника оставляет пробел в данных.'],
+['Аналитика','AOV','Вчера было 10 заказов на 1000 ₽, сегодня 20 на 1600 ₽. Как изменился средний чек?','Снизился на 20%','Вырос на 60%','Вырос вдвое','AOV равен выручке, делённой на число заказов. Средний чек изменился со 100 до 80 ₽.'],
+['Аналитика','Denominator','Конверсия выросла с 4% до 5%. Каков абсолютный прирост?','1 процентный пункт','25 процентных пунктов','1 заказ','Разность долей равна одному процентному пункту. Относительный рост составляет 25%.'],
+['Аналитика','Data quality','Итог по сети совпал, но у двух филиалов расхождения +10 и −10. Сверка на уровне филиалов пройдена?','Нет, ошибки компенсировались','Да, итог совпал','Да, если строк поровну','Проверять нужно на том уровне детализации, на котором принимают решение.'],
+['AI Evaluation','Recall','Из 50 действительно опасных ответов фильтр выявил 40. Какова полнота?','80%','40%','10%','Recall = найденные положительные / все реальные положительные. Здесь 40 из 50.'],
+['AI Evaluation','Holdout','На каких кейсах оценить обобщение правила после его настройки?','На отложенных независимых сюжетах','На тех же примерах','На переставленных строках обучения','Новые сюжеты помогают проверить перенос. Перестановка знакомых примеров не устраняет утечку.'],
+['AI Evaluation','Grounding','Модель вернула правильную сумму, сославшись на другую версию отчёта. Что проверить дополнительно?','Идентификатор редакции и источник числа','Длину ответа','Число знаков после запятой','Совпадение суммы может быть случайным. Проверка основания связывает ответ с нужным документом.']
+]
+const labs=[
+['Средний чек','За день оплачено 48 заказов на 72 000 ₽. Ещё 12 заказов отменили до оплаты. Найди средний чек по оплаченным заказам в рублях.',1500,'72 000 / 48 = 1 500 ₽. Отменённые заказы не входят в знаменатель.'],
+['Ошибки фильтра','Из 200 ответов 50 действительно опасны. Фильтр остановил 40 опасных и 10 безопасных. Сколько опасных ответов он пропустил?',10,'50 − 40 = 10. Ложные срабатывания не меняют число пропусков.'],
+['Цена за запрос','Модель получает 2 000 входных и выдаёт 500 выходных токенов. Миллион входных стоит 2 $, миллион выходных — 8 $. Сколько долларов стоят 1 000 таких запросов?',8,'Вход стоит 2 × 2 = 4 $, выход 0,5 × 8 = 4 $. Всего 8 $.'],
+['Задержка p95','В порядке возрастания времени первые 18 из 20 запросов заняли до 60 мс каждый. Два последних заняли 90 и 400 мс. Найди p95 в мс по методу ближайшего ранга.',90,'Округляем вверх 20 × 0,95. Нужен 19-й запрос, он занял 90 мс.'],
+['Пропускная способность','Восемь потоков вместе завершили 360 запросов за 12 секунд по часам. Сколько запросов в секунду обработал сервис?',30,'360 / 12 = 30 RPS. Число потоков уже учтено в общей сумме.'],
+['Экономика пилота','Вручную отчёт занимал 55 минут. Сейчас нужно 7 минут на подготовку, 13 на проверку и 5 на исправления. Сколько часов труда экономят 12 выпусков?',6,'55 − 25 = 30 минут. За 12 выпусков это 360 минут или 6 часов.']
+]
+const $=id=>document.getElementById(id), key='lsklz.public.2', topics=lessons.filter((_,i)=>i%3===0)
+let state={scores:{},book:0,lab:0}, tab=0
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('notice').textContent='Хранилище недоступно. Результаты останутся до закрытия страницы.'}}
+const total=()=>lessons.filter((_,i)=>state.scores[i]===1).length
+const wrong=()=>lessons.map((_,i)=>i).filter(i=>state.scores[i]===0)
+function show(n,html){
+ tab=n
+ $('tabs').innerHTML=['Сегодня','Темы','Практика','Прогресс'].map((x,i)=>'<button aria-current="'+(i===n)+'" onclick="go('+i+')">'+x+'</button>').join('')
+ $('view').innerHTML=html;scrollTo(0,0)
+}
+function tiles(){
+ return '<div class="grid">'+topics.map(([name],i)=>{
+ const a=i*3, num=[a,a+1,a+2].filter(j=>state.scores[j]===1).length
+ return '<button class="topic" onclick="start('+a+')"><div class="row"><small>0'+(i+1)+'</small><small>'+num+' / 3</small></div><b>'+name+' ↗</b><progress value="'+num+'" max="3"></progress></button>'
+ }).join('')+'</div>'
+}
+function go(n){
+ if(n===1)return show(n,'<h2>Все темы</h2><p>По три вопроса с разбором в каждом разделе.</p>'+tiles())
+ if(n===2)return lab(state.lab)
+ if(n===3)return show(n,'<article><h2>Твой прогресс</h2><p>Верных ответов по последней попытке · '+total()+' из 24</p><progress value="'+total()+'" max="24"></progress><p>Решено практических задач · '+labs.filter((_,i)=>state.scores['p'+i]===1).length+' из 6</p>'+review()+'</article>'+tiles())
+ const i=state.book, remain=3-i%3
+ show(0,'<section><svg viewBox="0 0 220 210" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<path transform="translate(0 '+(k*-16)+')" d="M15 140 110 93 205 140 110 187Z" fill="'+(k===5?'#cefc72':'#103c32')+'" stroke="#bce877" stroke-width="1.6"/>').join('')+'<path d="M85 57l18 13 34-21" fill="none" stroke="#103c32" stroke-width="6"/></svg><span class="tag">КОРОТКИЙ РАУНД · '+(Math.floor(i/3)+1)+' / 8</span><h1>'+lessons[i][0]+'</h1><p>'+(remain===3?'Три вопроса за 3 минуты.':'Продолжи с вопроса '+(i%3+1)+' из 3.')+' Разбор после каждого ответа.</p><button class="primary" onclick="start('+i+')">'+(total()===24?'Повторить':Object.keys(state.scores).length?'Продолжить':'Начать')+' →</button></section><h2>На сегодня</h2><div class="grid"><button class="topic" onclick="go(2)"><small>ПРАКТИКА · 5 МИН</small><b>'+labs[state.lab][0]+' →</b></button><button class="topic" onclick="go(3)"><small>ПРОГРЕСС · '+total()+' / 24</small><progress max="24" value="'+total()+'"></progress><span>К повторению · '+wrong().length+' →</span></button></div><h2>Карта тем</h2>'+tiles())
+}
+function review(){return wrong().length?'<button class="primary" onclick="repeat()">Повторить ошибки · '+wrong().length+' →</button>':'<p>Пока нет ошибок для повторения.</p>'}
+let queue=[],retry=false
+function start(i){retry=false;queue=Array.from({length:3-i%3},(_,k)=>i+k);ask()}
+function repeat(){retry=true;queue=wrong();ask()}
+function ask(){
+ const i=queue[0], [name,word,q,...rest]=lessons[i]
+ if(!retry){state.book=i;save()}
+ const order=[0,1,2]
+ for(let j=2;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
+ show(retry?3:1,'<article><div class="row"><small>'+name+' / '+(retry?'Повтор':(i%3+1)+' из 3')+'</small><button class="plain" onclick="go(1)">К темам</button></div><h2>'+q+'</h2><div class="stack" id="answers">'+order.map((k,j)=>'<button>'+('АБВ'[j])+'. '+rest[k]+'</button>').join('')+'</div><div id="feedback" aria-live="polite"></div></article>')
+ Array.from($('answers').children).forEach((el,j)=>el.onclick=()=>{
+  const ok=order[j]===0
+  state.scores[i]=+ok
+  if(!retry)state.book=(i+1)%lessons.length
+  save()
+  for(let b of $('answers').children)b.disabled=true
+  el.className=ok?'ok':'bad';$('answers').children[order.indexOf(0)].className='ok'
+  queue.shift()
+  $('feedback').innerHTML='<div class="explain"><b>'+(ok?'Верно':'Ответ · '+rest[0])+'</b><p>'+rest[3]+'</p><small>'+word+'</small></div><p><button class="primary" onclick="next()">'+(queue.length?'Следующий вопрос':'Завершить раунд')+' →</button></p>'
+  $('feedback').scrollIntoView({block:'nearest'})
+ })
+}
+function next(){if(queue.length)return ask();show(0,'<article><small>РАУНД ЗАВЕРШЁН</small><h2>Верно · '+total()+' из 24 за весь курс</h2>'+review()+'<p><button onclick="go(0)">На главную →</button></p></article>')}
+function lab(i){
+ state.lab=i;save()
+ const [title,q,result,explain]=labs[i]
+ show(2,'<article><small>ПРАКТИКА / '+(i+1)+' ИЗ 6</small><h2>'+title+'</h2><p>'+q+'</p><form class="stack" id="form"><label for="num">Ответ числом</label><input id="num" inputmode="decimal" required><button class="primary">Проверить</button></form><div id="feedback" aria-live="polite"></div></article><div class="grid">'+labs.map(([t],j)=>'<button onclick="lab('+j+')">'+(state.scores['p'+j]===1?'✓ ':'')+t+'</button>').join('')+'</div>')
+ $('form').onsubmit=e=>{
+  e.preventDefault();const val=$('num').value.replace(/\s/g,'').replace(',','.')
+  if(!val||!Number.isFinite(Number(val))){$('feedback').textContent='Введи число';return}
+  let ok=Number(val)===result;state.scores['p'+i]=+ok
+  if(ok)state.lab=(i+1)%labs.length
+  save();$('form').querySelector('button').disabled=true
+  $('feedback').innerHTML='<div class="explain">'+(ok?'Верно! ':'Разбор. ')+explain+'</div><p><button onclick="lab('+(ok?state.lab:i)+')">'+(ok?'Следующая задача':'Решить ещё раз')+' →</button></p>'
+ }
+}
+go(0)
+if(location.protocol==='https:'||location.hostname==='localhost'){
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('network').textContent='● ДОСТУПНО ОФЛАЙН'}).catch(()=>{})
+}
+</script>
+</html>
