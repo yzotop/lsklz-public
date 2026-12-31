@@ -9,11 +9,15 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:940px;padding:0 22px 44px;background:#f6f7f2;color:#182820;font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:22px 0}strong.logo{font:bold 27px monospace;letter-spacing:-2px}small,.tag{font: bold 12px/1.5 monospace;letter-spacing:.06em}button{font:inherit;cursor:pointer;background:white;color:inherit;border:1px solid #d6ddd4;border-radius:14px;padding:14px 16px;text-align:left;overflow-wrap:anywhere;min-height:48px}button:hover:enabled{border-color:#217457}button:focus-visible{outline:3px solid #db871b}.primary{background:#cefc72;color:#142e23;font-weight:bold;border:0;text-align:center}.primary:hover{background:#bbec5b}nav{justify-content:flex-start;gap:4px;padding-bottom:18px;flex-wrap:wrap}nav button{padding:8px 14px;background:none;border:none;font-size:15px;min-height:40px}nav button[aria-current=true]{background:#183c30;color:white}section,article{background:white;border:1px solid #dce1d8;padding:26px;border-radius:22px;margin-bottom:16px}section{background:#103c32;color:#fff;position:relative;overflow:hidden;padding:32px}section>*{position:relative}section svg{position:absolute;width:37%;height:100%;right:0;top:0}section p{max-width:60%;color:#d7e7de}.tag{color:#cafe71}h1,h2,h3{line-height:1.16;letter-spacing:-.03em}h1{font-size:clamp(29px,5vw,47px);margin:14px 0}h2{font-size:24px;margin:26px 0 16px}h3{margin:8px 0 14px;font-size:22px}p{margin:12px 0 20px}footer{margin-top:24px;color:#52675b;font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.topic{padding:20px;display:grid;gap:9px}.topic b{font-size:20px}.topic small{color:#487360}progress{width:100%;height:8px;accent-color:#27855b}.stack{display:grid;gap:10px}.ok,.explain{background:#e2f5e8;border-color:#509e76}.bad{background:#ffeadf;border-color:#ca7450}.explain{border-radius:16px;padding:18px;margin-top:18px}button:disabled{opacity:1;cursor:default}input{width:100%;padding:14px;border:1px solid #61776a;border-radius:12px;font:inherit}main{overflow-wrap:anywhere}.sub{color:#50705e;font-size:15px}.plain{background:none;border:none;padding:0;color:#285d4b;text-decoration:underline}article h2{margin-top:12px}article .primary{background:#174d3d;color:white}article .primary:hover{background:#256851}
 @media(max-width:620px){body{padding:0 14px 32px}.grid{grid-template-columns:1fr}section,article{padding:19px}section p{max-width:77%}section svg{right:-8%;top:-12%;width:40%}h1{max-width:80%}nav button{font-size:14px;padding:7px 9px}header{padding:14px 2px}.topic{padding:15px}.row{flex-wrap:wrap}section button{width:100%}}
+.wide{width:100%;margin-bottom:10px}#jump input{flex:1;min-width:120px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 monospace;background:#eff4ed;padding:15px;border-radius:12px}summary{cursor:pointer;padding:12px 0}article button{max-width:100%}.stack{grid-template-columns:minmax(0,1fr)}section h1{max-width:65%;font-size:clamp(25px,4.2vw,40px)}section p{max-width:63%}section svg{max-height:215px}article progress{height:6px}#network{font-size:11px}
+@media(max-width:620px){section svg{right:-2%;top:0;width:35%}article h2{font-size:21px}}
+@media(max-width:390px){nav{gap:0;justify-content:space-between}nav button{padding:7px 6px;font-size:13px}}
 </style>
 <header><strong class="logo">lSKLZ <small>2.0</small></strong><small id="network">APPLIED AI</small></header>
 <nav id="tabs"></nav>
 <main id="view"></main>
 <footer>Прогресс хранится только в этом браузере. На другом устройстве история отдельная. <span id="notice"></span></footer>
+<script src="bank.js"></script>
 <script>
 const lessons=[
 ['Git','Working tree','Как узнать, какие правки уже войдут в ближайший коммит?','git diff --staged','git diff','git fetch','Индекс хранит подготовленный снимок. Обычный diff сравнивает с ним рабочие файлы, а fetch получает удалённые ссылки.'],
@@ -49,53 +53,85 @@ const labs=[
 ['Пропускная способность','Восемь потоков вместе завершили 360 запросов за 12 секунд по часам. Сколько запросов в секунду обработал сервис?',30,'360 / 12 = 30 RPS. Число потоков уже учтено в общей сумме.'],
 ['Экономика пилота','Вручную отчёт занимал 55 минут. Сейчас нужно 7 минут на подготовку, 13 на проверку и 5 на исправления. Сколько часов труда экономят 12 выпусков?',6,'55 − 25 = 30 минут. За 12 выпусков это 360 минут или 6 часов.']
 ]
-const $=id=>document.getElementById(id), key='lsklz.public.2', topics=lessons.filter((_,i)=>i%3===0)
-let state={scores:{},book:0,lab:0}, tab=0
+const $=id=>document.getElementById(id), key='lsklz.public.2'
+let state={scores:{},book:0,lab:0,course:{},at:0}, tab=0
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('notice').textContent='Хранилище недоступно. Результаты останутся до закрытия страницы.'}}
-const total=()=>lessons.filter((_,i)=>state.scores[i]===1).length
-const wrong=()=>lessons.map((_,i)=>i).filter(i=>state.scores[i]===0)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const groups=[]
+bank.forEach(([name],i)=>{
+ if(groups.at(-1)?.name!==name || i===264)groups.push({name,start:i,end:i+1})
+ else groups.at(-1).end++
+})
+const score=(s,e)=>bank.slice(s,e).filter((_,j)=>state.course[s+j]===1).length
+const total=()=>score(0,bank.length)
+const wrong=()=>bank.map((_,i)=>i).filter(i=>state.course[i]===0)
+const sections={0:'Аналитические системы',192:'Основы',264:'Повторение',300:'Работа с AI',315:'Инженерная база'}
 function show(n,html){
  tab=n
  $('tabs').innerHTML=['Сегодня','Темы','Практика','Прогресс'].map((x,i)=>'<button aria-current="'+(i===n)+'" onclick="go('+i+')">'+x+'</button>').join('')
  $('view').innerHTML=html;scrollTo(0,0)
 }
 function tiles(){
- return '<div class="grid">'+topics.map(([name],i)=>{
- const a=i*3, num=[a,a+1,a+2].filter(j=>state.scores[j]===1).length
- return '<button class="topic" onclick="start('+a+')"><div class="row"><small>0'+(i+1)+'</small><small>'+num+' / 3</small></div><b>'+name+' ↗</b><progress value="'+num+'" max="3"></progress></button>'
- }).join('')+'</div>'
+ return groups.map(({name,start:s,end:e},k)=>{
+ const num=score(s,e)
+ return (sections[s]?'<h2>'+sections[s]+'</h2>':'')+'<button class="topic wide" onclick="rounds('+k+')"><div class="row"><small>№ '+(s+1)+'–'+e+'</small><small>'+num+' / '+(e-s)+'</small></div><b>'+esc(name)+' ↗</b><progress value="'+num+'" max="'+(e-s)+'"></progress></button>'
+ }).join('')
+}
+function rounds(k){
+ const {name,start:s,end:e}=groups[k]
+ let html='<button class="plain" onclick="go(1)">← Все темы</button><h2>'+esc(name)+'</h2><div class="grid">'
+ for(let i=s;i<e;i+=3)html+='<button class="topic" onclick="start('+i+')"><small>№ '+(i+1)+'–'+(i+3)+' · '+score(i,i+3)+' / 3</small><b>'+esc(bank[i][1])+'</b></button>'
+ show(1,html+'</div>')
 }
 function go(n){
- if(n===1)return show(n,'<h2>Все темы</h2><p>По три вопроса с разбором в каждом разделе.</p>'+tiles())
+ if(n===1){
+ show(n,'<form class="row" id="jump"><input type="number" inputmode="numeric" min="1" max="630" required placeholder="№ вопроса · 1–630" aria-label="Номер вопроса"><button class="primary">Открыть</button></form>'+tiles())
+ $('jump').onsubmit=e=>{e.preventDefault();start(Number(e.target.elements[0].value)-1)}
+ return
+ }
  if(n===2)return lab(state.lab)
- if(n===3)return show(n,'<article><h2>Твой прогресс</h2><p>Верных ответов по последней попытке · '+total()+' из 24</p><progress value="'+total()+'" max="24"></progress><p>Решено практических задач · '+labs.filter((_,i)=>state.scores['p'+i]===1).length+' из 6</p>'+review()+'</article>'+tiles())
- const i=state.book, remain=3-i%3
- show(0,'<section><svg viewBox="0 0 220 210" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<path transform="translate(0 '+(k*-16)+')" d="M15 140 110 93 205 140 110 187Z" fill="'+(k===5?'#cefc72':'#103c32')+'" stroke="#bce877" stroke-width="1.6"/>').join('')+'<path d="M85 57l18 13 34-21" fill="none" stroke="#103c32" stroke-width="6"/></svg><span class="tag">КОРОТКИЙ РАУНД · '+(Math.floor(i/3)+1)+' / 8</span><h1>'+lessons[i][0]+'</h1><p>'+(remain===3?'Три вопроса за 3 минуты.':'Продолжи с вопроса '+(i%3+1)+' из 3.')+' Разбор после каждого ответа.</p><button class="primary" onclick="start('+i+')">'+(total()===24?'Повторить':Object.keys(state.scores).length?'Продолжить':'Начать')+' →</button></section><h2>На сегодня</h2><div class="grid"><button class="topic" onclick="go(2)"><small>ПРАКТИКА · 5 МИН</small><b>'+labs[state.lab][0]+' →</b></button><button class="topic" onclick="go(3)"><small>ПРОГРЕСС · '+total()+' / 24</small><progress max="24" value="'+total()+'"></progress><span>К повторению · '+wrong().length+' →</span></button></div><h2>Карта тем</h2>'+tiles())
+ if(n===3)return show(n,'<article><h2>Твой прогресс</h2><p>Верных ответов по последней попытке · '+total()+' из 630</p><progress value="'+total()+'" max="630"></progress><p>Решено практических задач · '+labs.filter((_,i)=>state.scores['p'+i]===1).length+' из 6</p>'+review()+'</article>'+warmup()+tiles())
+ const i=state.at, remain=3-i%3
+ show(0,'<section><svg viewBox="0 0 220 210" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<path transform="translate(0 '+(k*-16)+')" d="M15 140 110 93 205 140 110 187Z" fill="'+(k===5?'#cefc72':'#103c32')+'" stroke="#bce877" stroke-width="1.6"/>').join('')+'<path d="M85 57l18 13 34-21" fill="none" stroke="#103c32" stroke-width="6"/></svg><span class="tag">РАУНД · '+(Math.floor(i/3)+1)+' / 210</span><h1>'+esc(bank[i][0])+'</h1><p>'+(remain===3?'Три вопроса за 3 минуты.':'Продолжи с вопроса '+(i%3+1)+' из 3.')+' Разбор после каждого ответа.</p><button class="primary" onclick="start('+i+')">'+(total()===630?'Повторить':Object.keys(state.course).length?'Продолжить':'Начать')+' →</button></section><h2>На сегодня</h2><div class="grid"><button class="topic" onclick="go(2)"><small>ПРАКТИКА · 5 МИН</small><b>'+labs[state.lab][0]+' →</b></button><button class="topic" onclick="go(3)"><small>ПРОГРЕСС · '+total()+' / 630</small><progress max="630" value="'+total()+'"></progress><span>К повторению · '+wrong().length+' →</span></button></div><h2>Быстрый старт</h2><div class="grid"><button onclick="start(315)">№316 · Git и GitHub →</button><button onclick="go(1)">Все 630 вопросов →</button></div>'+warmup())
+}
+function warmup(){
+ const done=lessons.filter((_,i)=>state.scores[i]===1).length
+ return '<h2>Разминка · '+done+' / 24</h2><p class="sub">Отдельная серия. Результаты первой версии сохранены.</p><div class="grid">'+lessons.map(([name],i)=>i%3?'':'<button onclick="start('+i+',true)">'+name+' · '+lessons.slice(i,i+3).filter((_,j)=>state.scores[i+j]===1).length+'/3</button>').join('')+'</div>'
 }
 function review(){return wrong().length?'<button class="primary" onclick="repeat()">Повторить ошибки · '+wrong().length+' →</button>':'<p>Пока нет ошибок для повторения.</p>'}
-let queue=[],retry=false
-function start(i){retry=false;queue=Array.from({length:3-i%3},(_,k)=>i+k);ask()}
-function repeat(){retry=true;queue=wrong();ask()}
+let queue=[],retry=false,bonus=false,roundResult=0,steps=0
+function start(i,warm=false){
+ if(!Number.isInteger(i)||i<0||i>=(warm?24:630))return
+ bonus=warm;retry=false;roundResult=0;steps=3-i%3;queue=Array.from({length:steps},(_,k)=>i+k);ask()
+}
+function repeat(){bonus=false;retry=true;roundResult=0;queue=wrong().slice(0,3);steps=queue.length;if(steps)ask()}
 function ask(){
- const i=queue[0], [name,word,q,...rest]=lessons[i]
- if(!retry){state.book=i;save()}
+ const i=queue[0], [name,word,q,a,b,c,reason,sample,...other]=(bonus?lessons:bank)[i]
+ const choices=[a,b,c]
+ if(!retry&&!bonus){state.at=i;save()}
  const order=[0,1,2]
  for(let j=2;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
- show(retry?3:1,'<article><div class="row"><small>'+name+' / '+(retry?'Повтор':(i%3+1)+' из 3')+'</small><button class="plain" onclick="go(1)">К темам</button></div><h2>'+q+'</h2><div class="stack" id="answers">'+order.map((k,j)=>'<button>'+('АБВ'[j])+'. '+rest[k]+'</button>').join('')+'</div><div id="feedback" aria-live="polite"></div></article>')
+ const caption=bonus?'Разминка':retry?'Повтор':i>=315?['Понимание','Применение','Диагностика'][i%3]:name
+ show(retry?3:1,'<article><div class="row"><small>'+esc(caption)+' · №'+(i+1)+'</small><button class="plain" onclick="go('+(bonus?0:1)+')">К темам</button></div><progress max="'+steps+'" value="'+(steps-queue.length+1)+'"></progress><h2>'+esc(q)+'</h2>'+(sample?'<pre>'+esc(sample)+'</pre>':'')+'<div class="stack" id="answers">'+order.map((k,j)=>'<button>'+('АБВ'[j])+'. '+esc(choices[k])+'</button>').join('')+'</div><div id="feedback" aria-live="polite"></div></article>')
  Array.from($('answers').children).forEach((el,j)=>el.onclick=()=>{
   const ok=order[j]===0
-  state.scores[i]=+ok
-  if(!retry)state.book=(i+1)%lessons.length
+  roundResult+=+ok
+  if(bonus){state.scores[i]=+ok;state.book=(i+1)%24}
+  else {state.course[i]=+ok;if(!retry)state.at=(i+1)%bank.length}
   save()
-  for(let b of $('answers').children)b.disabled=true
+  for(let button of $('answers').children)button.disabled=true
   el.className=ok?'ok':'bad';$('answers').children[order.indexOf(0)].className='ok'
   queue.shift()
-  $('feedback').innerHTML='<div class="explain"><b>'+(ok?'Верно':'Ответ · '+rest[0])+'</b><p>'+rest[3]+'</p><small>'+word+'</small></div><p><button class="primary" onclick="next()">'+(queue.length?'Следующий вопрос':'Завершить раунд')+' →</button></p>'
+  $('feedback').innerHTML='<div class="explain"><b>'+(ok?'Верно':'Ответ · '+esc(a))+'</b><p>'+esc(reason)+'</p><small>'+esc(word)+'</small>'+(other.length?'<details><summary>Другие варианты</summary>'+other.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':'')+'</div><p><button class="primary" onclick="next()">'+(queue.length?'Следующий вопрос':'Завершить раунд')+' →</button></p>'
   $('feedback').scrollIntoView({block:'nearest'})
  })
 }
-function next(){if(queue.length)return ask();show(0,'<article><small>РАУНД ЗАВЕРШЁН</small><h2>Верно · '+total()+' из 24 за весь курс</h2>'+review()+'<p><button onclick="go(0)">На главную →</button></p></article>')}
+function next(){
+ if(queue.length)return ask()
+ const again=bonus?'start('+state.book+',true)':'start('+state.at+')'
+ show(0,'<article><small>РАУНД ЗАВЕРШЁН</small><h2>Верно · '+roundResult+' из '+steps+'</h2><div class="stack"><button class="primary" onclick="'+again+'">Дальше · '+esc((bonus?lessons[state.book]:bank[state.at])[0])+' →</button>'+(!bonus&&wrong().length?review():'')+'<button onclick="go(0)">На главную</button></div></article>')
+}
 function lab(i){
  state.lab=i;save()
  const [title,q,result,explain]=labs[i]
