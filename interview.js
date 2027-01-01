@@ -62,6 +62,7 @@ function eraseInterview(){
  if(confirm('Удалить все интервью в этом браузере? Остальной прогресс сохранится.')){delete state.interview;save();interview()}
 }
 function interviewStart(one){
+ remember('int',0)
  const data=interviewData()
  if(!data.session)data.session={ids:one===undefined?interviewPlan().slice(0,3).map(x=>x.i):[one],at:0}
  const s=data.session,i=s.ids[s.at],log=interviewStats(i).log

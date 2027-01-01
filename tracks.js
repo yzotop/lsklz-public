@@ -122,6 +122,7 @@ function track(i,k){
   }).join('')+'</div></article>')
   return
  }
+ remember('route',i+1);data.step=k;saveDrafts()
  const s=steps[k]
  if(typeof s==='number')return editCode(s)
  if(s==='export')return handover(data)

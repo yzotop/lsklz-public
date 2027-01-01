@@ -160,6 +160,7 @@ function caseCodeBack(i){
  return '<button class="wide" onclick="openCase('+caseCode[i-caseCodeStart].at+')">← К разбору кейса</button>'
 }
 function openCase(i){
+ remember('case',i)
  const [group,name,question,review,control,key,limit]=caseBank[i]
  const d=drafts['case'+i]??={}
  const k=caseCode.findIndex(t=>t.at===i)
@@ -176,7 +177,9 @@ function openCase(i){
    else html+='<pre>'+esc(d.testNote+'\n'+d.scopeNote)+'</pre><p class="explain">'+limit+'</p>'
   }
   if(k>=0)html+='<button class="wide" onclick="editCode('+(caseCodeStart+k)+')">Python · '+caseCode[k].title+' →</button>'
+  const exam=[1,1,1,1,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0][i]
   if(d.done){
+   html+='<button class="wide" onclick="deliver('+exam+')">Deliver · '+exams[exam][0]+'</button>'
    html+='<details><summary>Проверить на Маке</summary><p>Скачай учебный файл и выполни в каталоге загрузки команду ниже. Используется стандартная библиотека Python 3.10+.</p><pre>python3 practice.py '+(i+1)+'</pre><a href="./practice.py" download>Скачать practice.py</a></details>'
    html+=i===18?'<button onclick="caseList()">Все кейсы</button>':'<button class="primary" onclick="openCase('+(i+1)+')">Следующий кейс →</button>'
   }

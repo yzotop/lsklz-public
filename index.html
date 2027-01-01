@@ -17,20 +17,24 @@ textarea,select{width:100%;padding:12px;color:inherit;background:white;font:inhe
 @media(max-width:355px){nav button{font-size:12px;padding:7px 2px}}
 #editor{background:#103c32;color:#effadf;font:16px/1.55 monospace;min-height:290px;margin:10px 0;tab-size:4}
 </style>
-<header><strong class="logo">lSKLZ <small>2.0</small></strong><small id="network">APPLIED AI</small></header>
+<link rel="stylesheet" href="ux.css?v=22">
+<header><strong class="logo">lSKLZ <small>2.1</small></strong><small id="network">APPLIED AI</small></header>
 <nav id="tabs"></nav>
 <main id="view"></main>
 <footer>Прогресс хранится только в этом браузере. На другом устройстве история отдельная. <span id="notice"></span></footer>
-<script src="skills.js"></script>
-<script src="interview.js"></script>
-<script src="exercises.js"></script>
-<script src="pilot.js"></script>
-<script src="tracks.js"></script>
-<script src="data-labs.js"></script>
-<script src="cases.js"></script>
-<script src="coding.js"></script>
-<script src="incidents.js"></script>
-<script src="bank.js"></script>
+<script src="skills.js?v=22"></script>
+<script src="interview.js?v=22"></script>
+<script src="exercises.js?v=22"></script>
+<script src="pilot.js?v=22"></script>
+<script src="tracks.js?v=22"></script>
+<script src="data-labs.js?v=22"></script>
+<script src="cases.js?v=22"></script>
+<script src="coding.js?v=22"></script>
+<script src="incidents.js?v=22"></script>
+<script src="bank.js?v=22"></script>
+<script src="ux.js?v=22"></script>
+<script src="workshops.js?v=22"></script>
+<script src="levels.js?v=22"></script>
 <script>
 const lessons=[
 ['Git','Working tree','Как узнать, какие правки уже войдут в ближайший коммит?','git diff --staged','git diff','git fetch','Индекс хранит подготовленный снимок. Обычный diff сравнивает с ним рабочие файлы, а fetch получает удалённые ссылки.'],
@@ -80,35 +84,13 @@ const score=(s,e)=>bank.slice(s,e).filter((_,j)=>state.course[s+j]===1).length
 const total=()=>score(0,bank.length)
 const wrong=()=>bank.map((_,i)=>i).filter(i=>state.course[i]===0)
 const sections={0:'Аналитические системы',192:'Основы',264:'Повторение',300:'Работа с AI',315:'Инженерная база'}
-function show(n,html){
- stopCode?.()
- tab=n
- $('tabs').innerHTML=['Сегодня','Темы','Практика','Прогресс','Карта'].map((x,i)=>'<button aria-current="'+(i===n)+'" onclick="go('+i+')">'+x+'</button>').join('')
- $('view').innerHTML=html;scrollTo(0,0)
-}
-function tiles(){
- return groups.map(({name,start:s,end:e},k)=>{
- const num=score(s,e)
- return (sections[s]?'<h2>'+sections[s]+'</h2>':'')+'<button class="topic wide" onclick="rounds('+k+')"><div class="row"><small>№ '+(s+1)+'–'+e+'</small><small>'+num+' / '+(e-s)+'</small></div><b>'+esc(name)+' ↗</b><progress value="'+num+'" max="'+(e-s)+'"></progress></button>'
- }).join('')
-}
+function show(n,html){ui(n===3?2:n===4?3:n===0?0:1,html)}
+function go(n){[homeUX,()=>pickCatalog(2),()=>lab(state.lab),progressUX,skillMap][n]()}
 function rounds(k){
  const {name,start:s,end:e}=groups[k]
  let html='<button class="plain" onclick="go(1)">← Все темы</button><h2>'+esc(name)+'</h2><div class="grid">'
  for(let i=s;i<e;i+=3)html+='<button class="topic" onclick="start('+i+')"><small>№ '+(i+1)+'–'+(i+3)+' · '+score(i,i+3)+' / 3</small><b>'+esc(bank[i][1])+'</b></button>'
  show(1,html+'</div>')
-}
-function go(n){
- if(n===4)return skillMap()
- if(n===1){
- show(n,'<form class="row" id="jump"><input type="number" inputmode="numeric" min="1" max="630" required placeholder="№ вопроса · 1–630" aria-label="Номер вопроса"><button class="primary">Открыть</button></form>'+tiles())
- $('jump').onsubmit=e=>{e.preventDefault();start(Number(e.target.elements[0].value)-1)}
- return
- }
- if(n===2)return lab(state.lab)
- if(n===3)return show(n,simCard()+interviewCard()+codeCard()+'<article><h2>Твой прогресс</h2><p>Верных ответов по последней попытке · '+total()+' из 630</p><progress value="'+total()+'" max="630"></progress><p>Решено практических задач · '+labs.filter((_,i)=>state.scores['p'+i]===1).length+' из 6</p>'+review()+'</article><button class="topic wide" onclick="skillMap()"><small>КАРТА НАВЫКОВ</small><b>Самостоятельно · '+skills.filter((_,i)=>grade(i)).length+' из 14 →</b><span>Всего попыток · '+state.attempts.length+'</span></button>'+warmup()+tiles())
- const i=state.at, remain=3-i%3
- show(0,'<section><svg viewBox="0 0 220 210" aria-hidden="true">'+[0,1,2,3,4,5].map(k=>'<path transform="translate(0 '+(k*-16)+')" d="M15 140 110 93 205 140 110 187Z" fill="'+(k===5?'#cefc72':'#103c32')+'" stroke="#bce877" stroke-width="1.6"/>').join('')+'<path d="M85 57l18 13 34-21" fill="none" stroke="#103c32" stroke-width="6"/></svg><span class="tag">РАУНД · '+(Math.floor(i/3)+1)+' / 210</span><h1>'+esc(bank[i][0])+'</h1><p>'+(remain===3?'Три вопроса за 3 минуты.':'Продолжи с вопроса '+(i%3+1)+' из 3.')+' Разбор после каждого ответа.</p><button class="primary" onclick="start('+i+')">'+(total()===630?'Повторить':Object.keys(state.course).length?'Продолжить':'Начать')+' →</button></section><h2>На сегодня</h2>'+caseCard()+dataCard()+simCard()+interviewCard()+today()+'<div style="margin-top:12px" class="grid"><button class="topic" onclick="go(2)"><small>ПРАКТИКА · 5 МИН</small><b>'+labs[state.lab][0]+' →</b></button><button class="topic" onclick="go(3)"><small>ПРОГРЕСС · '+total()+' / 630</small><progress max="630" value="'+total()+'"></progress><span>К повторению · '+wrong().length+' →</span></button></div><h2>Быстрый старт</h2>'+codeCard()+'<div class="grid"><button onclick="start(315)">№316 · Git и GitHub →</button><button onclick="go(1)">Все 630 вопросов →</button></div>'+warmup())
 }
 function warmup(){
  const done=lessons.filter((_,i)=>state.scores[i]===1).length
@@ -116,7 +98,7 @@ function warmup(){
 }
 function review(){return wrong().length?'<button class="primary" onclick="repeat()">Повторить ошибки · '+wrong().length+' →</button>':'<p>Пока нет ошибок для повторения.</p>'}
 let queue=[],retry=false,bonus=false,roundResult=0,steps=0
-function start(i,warm=false){
+function start(i,warm=false){if(!warm)remember('quiz',0);
  if(!Number.isInteger(i)||i<0||i>=(warm?24:630))return
  bonus=warm;retry=false;roundResult=0;steps=3-i%3;queue=Array.from({length:steps},(_,k)=>i+k);ask()
 }
@@ -150,18 +132,37 @@ function next(){
 function lab(i){
  state.lab=i;save()
  const [title,q,result,explain]=labs[i]
- show(2,caseCard()+dataCard()+simCard()+codeCard()+'<article><small>ПРАКТИКА / '+(i+1)+' ИЗ 6</small><h2>'+title+'</h2><p>'+q+'</p><form class="stack" id="form"><label for="num">Ответ числом</label><input id="num" inputmode="decimal" required><button class="primary">Проверить</button></form><div id="feedback" aria-live="polite"></div></article><div class="grid">'+labs.map(([t],j)=>'<button onclick="lab('+j+')">'+(state.scores['p'+j]===1?'✓ ':'')+t+'</button>').join('')+'</div>')
+ show(2,'<article><small>ПРАКТИКА / '+(i+1)+' ИЗ 6</small><h2>'+title+'</h2><p>'+q+'</p><form class="stack" id="form"><label for="num">Ответ числом</label><input id="num" inputmode="decimal" required><button class="primary">Проверить</button></form><div id="feedback" aria-live="polite"></div></article><div class="grid">'+labs.map(([t],j)=>'<button onclick="lab('+j+')">'+(state.scores['p'+j]===1?'✓ ':'')+t+'</button>').join('')+'</div>')
+ const work=state.math??={}
+ $('num').value=work[i]||''
+ $('num').oninput=e=>{remember('math',i);work[i]=e.target.value;save()}
  $('form').onsubmit=e=>{
   e.preventDefault();const val=$('num').value.replace(/\s/g,'').replace(',','.')
   if(!val||!Number.isFinite(Number(val))){$('feedback').textContent='Введи число';return}
-  let ok=Number(val)===result;state.scores['p'+i]=+ok
+  delete work[i];let ok=Number(val)===result;state.scores['p'+i]=+ok
   if(ok)state.lab=(i+1)%labs.length
   save();$('form').querySelector('button').disabled=true
   $('feedback').innerHTML='<div class="explain">'+(ok?'Верно! ':'Разбор. ')+explain+'</div><p><button onclick="lab('+(ok?state.lab:i)+')">'+(ok?'Следующая задача':'Решить ещё раз')+' →</button></p>'
  }
 }
+function boot(){
+if(location.hash==='#deliver')return examList()
+if(location.hash==='#ai-review')return reviewMode()
+const exam=/^#deliver-([1-7])$/.exec(location.hash)
+if(exam)return deliver(+exam[1]-1)
+
+if(location.hash==='#code')return pickCatalog(1)
+if(location.hash==='#catalog')return pickCatalog(0)
+if(location.hash==='#review')return reviewUX()
+if(location.hash==='#progress')return progressUX()
+if(location.hash==='#defense')return defenseList()
+if(location.hash==='#path')return pathUX()
+const lesson=/^#(algorithm|audit)-(\d)$/.exec(location.hash)
+if(lesson&&+lesson[2]>=1&&+lesson[2]<=4)return lesson[1]==='audit'?auditGroup(+lesson[2]-1):algorithm(+lesson[2]-1)
 const routeIndex=tracks.findIndex(t=>'#'+t[0]===location.hash)
 caseRoute()?null:location.hash==='#data'?dataList():location.hash==='#data-first'?forecast(0):location.hash==='#incidents'?simList():location.hash==='#live'?liveLab():location.hash==='#interview'?interview():routeIndex>=0?track(routeIndex):location.hash==='#tracks'?trackList():location.hash==='#pilot'?pilot():location.hash==='#code'?codeList():go(0)
+}
+installHistory()
 if(location.protocol==='https:'||location.hostname==='localhost'){
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('network').textContent='● ДОСТУПНО ОФЛАЙН'}).catch(()=>{})
 }

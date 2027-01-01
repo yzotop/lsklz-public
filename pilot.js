@@ -63,11 +63,12 @@ function pilot(i){
  if(i===undefined){
   show(2,'<h2>Можно ли доверять отчёту?</h2><p>Ты проверяешь отчёт сервиса проката. Начни с выбора версии. Шаги 2 и 3 удобнее пройти на компьютере. Остальные доступны отдельно.</p><div class="stack">'+pilotSteps.map((s,k)=>{
    const code=typeof s==='number'
-   const status=code?(drafts[s]?.done?'✓':''):k===6?(p.note?'Черновик':''):p[k]===s[3]?'✓':p[k]!=null?'Повторить':''
+   const status=code?(drafts[s]?.done?'✓':''):k===6?(p.finished?'✓':p.note?'Черновик':''):p[k]===s[3]?'✓':p[k]!=null?'Повторить':''
    return '<button class="topic" onclick="pilot('+k+')">'+(k+1)+'. '+(code?exercises[s].title:s[0])+' '+status+'</button>'
   }).join('')+'</div>')
   return
  }
+ remember('route',0);p.step=i;saveDrafts()
  const s=pilotSteps[i]
  if(typeof s==='number')return editCode(s)
  const [title,body,options,key,why]=s
@@ -78,7 +79,7 @@ function pilot(i){
  }
  $('choices').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{
   if(!options&&!p.note?.trim())return $('speech').focus()
-  if(options)p[i]=k
+  if(options)p[i]=k;else p.finished=true
   saveDrafts()
   $('result').innerHTML='<p class="explain">'+(options?(k===key?'Верно. ':'Ошибка. '):'')+why+'</p><button class="primary" onclick="pilot('+(options?i+1:'')+')">'+(options?'Дальше →':'Все шаги')+'</button>'
  })

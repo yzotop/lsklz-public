@@ -7,7 +7,7 @@ const incidents=[
  ['Обновить истёкшую сессию','browser B7 GET /report/7 → 401\ncurl C8 GET /report/7 → 200','edge B7 session expired · app B7 отсутствует\nedge C8 session valid → app C8 OK','B9 session valid → app B9 → 200 JSON'],
  ['Восстановить соединение приложения с БД','browser B7 GET /report/7 → 503\ncurl C8 GET /report/7 → 503','edge B7,C8 → app B7,C8 → db connection refused','B9 app → db connected → 200 JSON']
  ],'Повтор прошёл по проверенному маршруту. Другие роли требуют своих запросов.','Все клиенты теперь получают любые отчёты.'],
- ['Slow Copilot','Цель — меньше 500 мс на задачу. Два запуска занимают около трёх секунд. Где задержка?',
+ ['Slow assistant','Цель — меньше 500 мс на задачу. Два запуска занимают около трёх секунд. Где задержка?',
  'Замерить очередь','Разложить обработку',
  [
  ['Вернуть свободный обработчик','A wait=2800 ms · B wait=2700 ms','A lock=10 sql=40 other=80 ms\nB lock=12 sql=45 other=75 ms','A 50+10+40+80=180 ms · B 45+12+45+75=177 ms'],
@@ -82,6 +82,7 @@ function replayTrace(id,d,j,row){
  return 'Контроль не пройден. Исходные замеры перед новой попыткой\n'+row[1]+'\n'+row[2]
 }
 function simulate(id){
+ remember('sim',id)
  const s=simData(),past=s.history.filter(r=>r.id===id)
  const d=s.runs[id]??={id,v:past.length%3,reads:[],actions:[],prediction:'',offset:Math.floor(Math.random()*3),side:Math.floor(Math.random()*2)}
  const [name,brief,a,b,variants,limit,over]=incidents[id],row=variants[d.v]
@@ -179,6 +180,7 @@ def verify(mode):
  }
 ]
 function liveLab(i=0){
+ remember('live',i)
  const s=simData(),p=liveProblems[i]
  if(i===1&&!s.live[0]?.done)return liveLab()
  const d=s.live[i]??={code:p.start,attempts:[],note:''}

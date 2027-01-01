@@ -191,11 +191,12 @@ function dataList(){
  }).join('')+'</div>')
 }
 function forecast(k){
+ remember('data',k)
  const i=dataStart+k,d=drafts[i]??={},t=dataLabs[k]
  const next=k===5?'dataList()':'forecast('+(k+1)+')'
  show(2,`<button class="plain" onclick="dataList()">← Все шесть занятий</button><article><small>0${k+1} / 06 · ${t.title}</small><h2>${t.prompt}</h2>`+
  (d.locked?`<small>${d.elsewhere?'ОТВЕТ НА ДРУГОМ УСТРОЙСТВЕ':d.aided?'С ПОМОЩЬЮ':'САМОСТОЯТЕЛЬНО'}</small><pre>${esc(d.prediction||'')}</pre><p class="explain">${t.review}</p>
- <div class="stack"><button class="primary" onclick="editCode(${i})">Написать код →</button><button onclick="${next}">${k===5?'К списку':'Следующий прогноз →'}</button></div>`:
+ <div class="stack"><button class="primary" onclick="editCode(${i})">Написать код →</button><button onclick="${next}">${k===5?'К списку':'Следующий прогноз →'}</button><button onclick="deliver(2)">Deliver · SQL и HTTP</button></div>`:
  `<form id="forecastForm" class="stack"><label for="prediction">Твой первый ответ</label><textarea id="prediction" maxlength="1600"></textarea><label><input id="aided" type="checkbox" style="width:auto"> С помощью</label><button class="primary">Зафиксировать и сверить</button></form>
  <button class="plain" id="elsewhere">Уже отвечал на другом устройстве</button>` )+'</article>')
  if(d.locked)return

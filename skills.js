@@ -93,6 +93,7 @@ function skillMap(){
  show(4,html)
 }
 function challenge(i){
+ remember('skill',i)
  const list=records(i), [title,round]=skills[i], v=list.length%2
  const d=state.drafts[i]||{text:'',help:0}
  const task=skills[i][2+2*v]

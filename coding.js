@@ -5,26 +5,7 @@ function saveDrafts(){
  try { localStorage.setItem('coding-v1',JSON.stringify(drafts)) }
  catch { $('notice').textContent='Черновик доступен только до перезагрузки.' }
 }
-function codeCard(){
- const count=exercises.filter((_,i)=>drafts[i]?.done).length
- return '<button class="topic wide" onclick="codeList()"><small>КОД В БРАУЗЕРЕ · '+count+' / 52</small><b>Python и SQL →</b><progress value="'+count+'" max="52"></progress></button>'+pilotCard()+trackCard()
-}
-function codeList(){
- let html='<h2>Код в браузере</h2><p>35 задач на Python (Skulpt) и 17 на SQLite. Всё выполняется локально. Используй свой код и учебные данные.</p>'
- if(Number.isInteger(drafts.last))html+='<button class="primary" onclick="editCode('+drafts.last+')">Продолжить · '+esc(exercises[drafts.last].title)+'</button>'
- for(const sql of [false,true]){
-  html+='<h2>'+(sql?'SQL':'Python')+'</h2><div class="grid">'
-  for(let i=0;i<17;i++)if(!!exercises[i].tables===sql){
-   for(const j of [i,i+17]){
-    const d=drafts[j]
-    html+='<button class="topic" onclick="editCode('+j+')"><small>'+(j<17?'ОСНОВА':'ЗАКРЕПЛЕНИЕ')+(d?.done?' · ✓ РЕШЕНО':d?.code!=null?' · ЧЕРНОВИК':'')+'</small><b>'+esc(exercises[j].title.split(' · ')[1])+'</b></button>'
-   }
-  }
-  html+='</div>'
- }
- show(2,html+caseCard()+dataCard()+pilotCard()+trackCard())
-}
-
+function codeList(){pickCatalog(1)}
 // The opaque frame gives each disposable worker a separate origin and network policy.
 let stopCode
 async function evaluateCode(task,code,finish){
@@ -46,7 +27,7 @@ async function evaluateCode(task,code,finish){
  stopCode=stop
  try {
   const files=task.tables?['sql-asm.js','sql.js']:['skulpt.min.js','skulpt-stdlib.js','py.js']
-  const source=(await Promise.all(files.map(async file=>{
+  const source=window.inlineEngines?files.map(f=>window.inlineEngines[f]).join("\n"):(await Promise.all(files.map(async file=>{
    const path='./engines/'+file
    const cached=await window.caches?.match(path).catch(()=>null)
    const r=cached||await fetch(path)
@@ -73,6 +54,9 @@ async function evaluateCode(task,code,finish){
  }
 }
 function editCode(i){
+ if(i>=caseCodeStart&&!drafts['case'+caseCode[i-caseCodeStart].at]?.locked)return openCase(caseCode[i-caseCodeStart].at)
+ if(i>=dataStart&&i<caseCodeStart&&!drafts[i]?.locked)return forecast(i-dataStart)
+ remember('code',i)
  const t=exercises[i],d=drafts[i]??={}
  drafts.last=i
  saveDrafts()
@@ -84,17 +68,26 @@ function editCode(i){
  ${details('Входные данные',t.tables?pre(t.tables)+'Вторая проверка'+pre(t.alt.slice(t.tables.length)||t.alt):pre(t.cases.map(c=>c[0]).join('\n')))}
  <label for="editor">${t.tables?'SQLite':'Python 3 · Skulpt'} · ⌘ / Ctrl + Enter</label>
  <textarea id="editor" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+ ${i===51?'<details '+(d.implementing?'open':'')+' id="independent"><summary>Implement · самостоятельная проверка</summary><p>Напиши функцию без генерации решения и два своих теста. Введи список Python из пар ((реестр, партия), ожидаемый bool). Нужны положительный и отрицательный примеры. Используй разные входы.</p><textarea id="ownTests" spellcheck="false" aria-label="Свои тесты"></textarea><label><input id="alone" type="checkbox"> Код и тесты написаны самостоятельно</label></details>':''}
  <div class="row"><button id="run" class="primary">Запустить и проверить</button><button id="restore">Вернуть шаблон</button></div>
  <div id="output" aria-live="polite"></div><div id="help"></div></article>
  ${i>=caseCodeStart?caseCodeBack(i):i>=dataStart?dataNext(i):i>=36?trackNext(i):i>=34?'<button class="wide" onclick="pilot('+(i-32)+')">Следующий шаг →</button>':''}
  <button class="wide" onclick="${next<0?'codeList()':'editCode('+next+')'}">${next<0?'Все задания':esc(exercises[next].title)+' →'}</button>`)
  const editor=$('editor'),run=$('run'),out=$('output')
  editor.value=d.code??t.code
+ if(i===51){
+  $('ownTests').value=d.ownTests||''
+  $('alone').checked=!!d.alone
+  $('independent').ontoggle=()=>{d.implementing=$('independent').open;saveDrafts()}
+  $('ownTests').oninput=e=>{d.ownTests=e.target.value;editor.oninput()}
+  $('alone').onchange=e=>{d.alone=e.target.checked;editor.oninput()}
+ }
  function help(){
   $('help').innerHTML=details('Подсказка','<p>'+esc(t.hint)+'</p>')+
    details('Разбор и решение','<p>'+esc(t.lesson)+'</p>'+pre(t.solution)+'<p>'+esc(t.explain)+'</p>')
  }
- if(d.tried)help()
+ if(d.tried&&!d.implementing)help()
+ if(i===51&&d.lastRun)out.textContent=d.lastRun.ok?'Предыдущий прогон прошёл':'Предыдущий прогон не прошёл'
  editor.oninput=()=>{
   stopCode?.()
   run.disabled=false
@@ -117,15 +110,28 @@ function editCode(i){
  run.onclick=()=>{
   run.disabled=true
   out.textContent='Проверяю…'
-  evaluateCode(t,editor.value,r=>{
+  const personal=i===51&&$('independent').open
+  const task=personal?{...t,cases:[...t.cases,['own()','True']]}:t
+  const code=editor.value
+  const input=personal?code+'\nsamples = '+(d.ownTests?.trim()||'[]')+`
+def own():
+    return (any(y is True for args,y in samples) and any(y is False for args,y in samples)
+        and all(same(*args) == y and (len(set(row[0] for row in args[0])) == len(args[0]) and sorted(args[0]) == sorted(args[1])) == y for args,y in samples))
+`:code
+  evaluateCode(task,input,r=>{
    run.disabled=false
    d.tried=true
    if(r.ok)d.done=true
+   if(personal){
+    d.lastRun={code,tests:d.ownTests,ok:!!r.ok,alone:d.alone}
+    if(r.ok&&d.alone)d.independent=d.lastRun
+   }
    saveDrafts()
    const rows=r.results||[]
    out.innerHTML='<h3>'+(r.ok?'✓ Верно':'Попробуй ещё раз')+'</h3>'+
     (r.log?pre(r.log):'')+rows.map(x=>pre((x.pass?'✓ ':'✗ ')+x.call+'\nПолучено → '+x.actual+(x.pass?'':'\nОжидалось → '+x.expected))).join('')
-   help()
+   if(personal)out.innerHTML+='<p>'+(r.ok?(d.alone?'Самостоятельная проверка пройдена':'Прогон с помощью · без самостоятельного зачёта'):'Проверь код и свои тесты')+'</p><button onclick="pathUX()">К уровням</button>'
+   if(!personal)help()
   })
  }
 }
